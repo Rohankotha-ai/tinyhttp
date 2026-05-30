@@ -48,4 +48,21 @@ describe('etag(entity)', () => {
       expect(eTag('beep boop', { weak: false })).toBe('"9-fINXV39R1PCo05OqGqr7KIY9lCE"')
     })
   })
+  describe('Stats', () => {
+    it('should default to weak ETag for Stats objects', () => {
+      const stats = {
+        mtime: new Date(Date.UTC(2023, 5, 15)),
+        size: 512
+      } as Stats
+      const result = eTag(stats)
+      expect(result.startsWith('W/')).toBe(true)
+    })
+    it('should produce consistent ETags for same Stats', () => {
+      const stats = {
+        mtime: new Date(Date.UTC(2020, 1, 1)),
+        size: 1024
+      } as Stats
+      expect(eTag(stats)).toBe(eTag(stats))
+    })
+  })
 })

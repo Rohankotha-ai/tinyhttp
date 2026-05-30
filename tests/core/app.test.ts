@@ -1629,3 +1629,18 @@ describe('App settings', () => {
     await fetch('/main').expect(200)
   })
 })
+
+describe('App error handling in URL param decoding', () => {
+  it('should return 400 for URIError from malformed percent-encoded params', async () => {
+    const app = new App()
+
+    app.get('/:id', (req, res) => {
+      res.send(`id: ${req.params.id}`)
+    })
+
+    const server = app.listen()
+    const fetch = makeFetch(server)
+
+    await fetch('/%ZZ').expect(400)
+  })
+})

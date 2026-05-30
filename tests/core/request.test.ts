@@ -794,4 +794,23 @@ describe('Request properties', () => {
 
     await fetch('/', { headers: { 'If-None-Match': etag, 'Cache-Control': 'max-age=3600' } }).expectStatus(304)
   })
+  it('req.stale returns true when response is not fresh', async () => {
+    const { fetch } = InitAppAndTest((req, res) => {
+      res.send(`stale: ${req.stale}`)
+    })
+
+    await fetch('/').expect(200, 'stale: true')
+  })
+  it('req.stale returns false when response is fresh', async () => {
+    const etag = '"fresh-tag"'
+    const { fetch } = InitAppAndTest(
+      (req, res) => {
+        res.set('ETag', etag).send(`stale: ${req.stale}`)
+      },
+      '/',
+      'GET'
+    )
+
+    await fetch('/', { headers: { 'If-None-Match': etag, 'Cache-Control': 'max-age=3600' } }).expectStatus(304)
+  })
 })

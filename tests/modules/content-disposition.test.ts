@@ -62,6 +62,23 @@ describe('contentDisposition(filename)', () => {
       expect(contentDisposition('the "plans".pdf')).toBe('attachment; filename="the \\"plans\\".pdf"')
     })
   })
+
+  describe('when "filename" contains non-ASCII characters', () => {
+    it('should include both filename and filename* for non-Latin1 characters', () => {
+      const result = contentDisposition('€ rates.pdf')
+      expect(result).toContain('filename*=')
+      expect(result).toContain('filename=')
+    })
+    it('should percent-encode non-ASCII in extended value', () => {
+      const result = contentDisposition('日本語.pdf')
+      expect(result).toContain("filename*=UTF-8''")
+      expect(result).toContain('filename=')
+    })
+    it('should handle filename containing hex-escape characters', () => {
+      const result = contentDisposition('%20file.txt')
+      expect(result).toContain('filename*=')
+    })
+  })
 })
 
 describe('parse(string)', () => {
