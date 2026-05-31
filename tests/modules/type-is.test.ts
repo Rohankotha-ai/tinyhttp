@@ -61,4 +61,28 @@ describe('typeIs', () => {
   it('should return the same type as input if the type is not normalized', () => {
     expect(typeIs('text/html', 'file.html')).toBe('file.html')
   })
+
+  it('should match wildcard subtype', () => {
+    expect(typeIs('text/html', 'text/*')).toBe('text/html')
+  })
+
+  it('should match wildcard type', () => {
+    expect(typeIs('text/html', '*/*')).toBe('text/html')
+  })
+
+  it('should match wildcard suffix like *+json', () => {
+    expect(typeIs('application/vnd.api+json', '*/*+json')).toBe('application/vnd.api+json')
+  })
+
+  it('should not match wildcard suffix when suffix differs', () => {
+    expect(typeIs('application/vnd.api+xml', '*/*+json')).toBe(false)
+  })
+
+  it('should handle content-type with parameters', () => {
+    expect(typeIs('text/html; charset=utf-8', 'text/html')).toBe('text/html')
+  })
+
+  it('should return false for malformed content-type that fails to parse', () => {
+    expect(typeIs('bogus', 'text/html')).toBe(false)
+  })
 })

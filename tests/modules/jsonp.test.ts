@@ -41,4 +41,30 @@ describe('jsonp', () => {
           '});'
       )
   })
+
+  it('should use custom callback name', async () => {
+    const { fetch } = InitAppAndTest((req, res) => jsonp(req, res)({ value: 1 }, { callbackName: 'cb' }))
+    await fetch('/?cb=myFunc')
+      .expect('Content-Type', 'text/javascript; charset=utf-8')
+      .expect(200, '/**/ typeof myFunc === \'function\' && myFunc({"value":1});')
+  })
+
+  it('should sanitize callback name to prevent XSS', async () => {
+    const { fetch } = InitAppAndTest((req, res) => jsonp(req, res)({ safe: true }))
+    await fetch('/?callback=alert(1)')
+      .expect('Content-Type', 'text/javascript; charset=utf-8')
+      .expect(200, '/**/ typeof alert1 === \'function\' && alert1({"safe":true});')
+  })
+
+  it('should use custom replacer', async () => {
+    const { fetch } = InitAppAndTest((req, res) =>
+      jsonp(req, res)(
+        { key: 'value', secret: 'hidden' },
+        {
+          replacer: (key, val) => (key === 'secret' ? undefined : val)
+        }
+      )
+    )
+    await fetch('/').expect(200, '{"key":"value"}')
+  })
 })

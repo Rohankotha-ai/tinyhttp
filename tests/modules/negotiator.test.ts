@@ -282,6 +282,16 @@ describe('Negotiator', () => {
       const negotiator = new Negotiator(createRequest({ accept: 'text/html;level' }))
       expect(negotiator.mediaTypes()).toEqual(['text/html'])
     })
+
+    it('should match when accept parameter has no value against provided type', () => {
+      const negotiator = new Negotiator(createRequest({ accept: 'text/html;level' }))
+      expect(negotiator.mediaTypes(['text/html'])).toEqual(['text/html'])
+    })
+
+    it('should match when accept parameter has no value against provided type with same param', () => {
+      const negotiator = new Negotiator(createRequest({ accept: 'text/html;level' }))
+      expect(negotiator.mediaTypes(['text/html;level=1'])).toEqual([])
+    })
   })
 
   describe('edge cases', () => {
